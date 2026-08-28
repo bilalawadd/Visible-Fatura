@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Visible Fatura" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Visible Fatura</title>
+  <style>
+    :root{
+      --bg:#f5f5f3; --card:#fff; --text:#111; --muted:#6d6d6d; --line:#d8d8d4;
+      --accent:#111; --danger:#a21f1f; --radius:18px; --shadow:0 8px 26px rgba(0,0,0,.07);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    button,input,textarea{font:inherit}
+    .app{max-width:920px;margin:0 auto;padding:18px 14px calc(90px + env(safe-area-inset-bottom))}
+    .topbar{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+    .brandmark{width:54px;height:54px;border-radius:16px;background:#111;color:#fff;display:grid;place-items:center;font-weight:900;font-size:24px;box-shadow:var(--shadow)}
+    .titlewrap{flex:1}.titlewrap h1{margin:0;font-size:clamp(24px,5vw,36px);line-height:1}.titlewrap p{margin:6px 0 0;color:var(--muted);font-size:14px}
+    .iconbtn{width:46px;height:46px;border:1px solid var(--line);border-radius:14px;background:#fff;display:grid;place-items:center;cursor:pointer}
+    .card{background:var(--card);border:1px solid #e7e7e3;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .field label{display:block;font-size:13px;font-weight:700;margin:0 0 7px}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:#fff;color:var(--text);outline:none}.field input:focus,.field textarea:focus{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+    .field textarea{min-height:86px;resize:vertical}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 4px 10px}.section-head h2{font-size:20px;margin:0}.small{font-size:12px;color:var(--muted)}
+    .product{position:relative}.product-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}.badge{width:30px;height:30px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}.product-desc{flex:1}.product-desc label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:4px}.product-desc input{width:100%;border:0;border-bottom:1px solid var(--line);padding:4px 0 8px;font-size:17px;font-weight:700;outline:none;background:transparent}
+    .remove{border:0;background:transparent;color:var(--danger);font-weight:800;padding:4px 0;cursor:pointer}
+    .product-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px}.subtotal{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.subtotal strong{font-size:18px}
+    .addbtn{width:100%;border:1.5px dashed #777;background:#fff;border-radius:15px;padding:14px;font-weight:800;cursor:pointer}
+    .totalbox{display:flex;align-items:center;justify-content:space-between;background:#111;color:#fff;border-radius:16px;padding:18px;margin-top:14px}.totalbox span{font-weight:800}.totalbox strong{font-size:clamp(24px,6vw,38px)}
+    .primary{width:100%;border:0;border-radius:16px;background:#111;color:#fff;padding:16px 18px;font-weight:850;font-size:18px;cursor:pointer;box-shadow:var(--shadow)}
+    .secondary{border:1px solid var(--line);background:#fff;color:#111;border-radius:14px;padding:13px 14px;font-weight:750;cursor:pointer}
+    .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.toolbar .wide{grid-column:1/-1}
+    .hidden{display:none!important}
+    .preview-wrap{background:#ececea;border-radius:16px;padding:10px;overflow:auto}.preview-wrap img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 8px 26px rgba(0,0,0,.16);background:#fff}
+    .success{display:flex;gap:12px;align-items:center;margin-bottom:12px}.check{width:38px;height:38px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:900}.success h2{margin:0;font-size:20px}.success p{margin:3px 0 0;color:var(--muted);font-size:13px}
+    .notice{background:#fffbea;border:1px solid #ebe1a8;border-radius:14px;padding:12px;font-size:13px;color:#5f5313;margin-top:10px}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;align-items:flex-end;justify-content:center;z-index:30}.modal.open{display:flex}.sheet{width:min(920px,100%);max-height:78vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.2)}
+    .sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.sheethead h3{margin:0;font-size:20px}.history-item{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}.history-item strong{display:block}.history-item span{display:block;color:var(--muted);font-size:13px;margin-top:3px}.history-actions{display:flex;gap:7px;align-items:center}.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:750;cursor:pointer}.mini.danger{color:var(--danger)}
+    footer{font-size:12px;color:var(--muted);text-align:center;padding:18px 4px 0}
+    @media(max-width:620px){.grid,.product-bottom{grid-template-columns:1fr}.app{padding-top:12px}.brandmark{width:48px;height:48px;border-radius:14px}.card{padding:14px}.toolbar{grid-template-columns:1fr}.toolbar .wide{grid-column:auto}}
+    @media print{body{background:#fff}.no-print{display:none!important}.app{padding:0;max-width:none}.preview-wrap{padding:0;background:#fff}.preview-wrap img{box-shadow:none;border-radius:0}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar no-print">
+      <div class="brandmark">V</div>
+      <div class="titlewrap"><h1>Visible Fatura</h1><p>Gerador de faturas offline</p></div>
+      <button class="iconbtn" id="historyBtn" title="Faturas salvas">☰</button>
+    </div>
+
+    <section id="editor">
+      <div class="card">
+        <div class="grid">
+          <div class="field"><label for="invoiceNo">Nº da Fatura</label><input id="invoiceNo" inputmode="numeric" autocomplete="off"></div>
+          <div class="field"><label for="invoiceDate">Data da Fatura</label><input id="invoiceDate" type="date"></div>
+          <div class="field"><label for="seller">Vendedor</label><input id="seller" value="Armando" autocomplete="name"></div>
+          <div class="field"><label for="client">Cliente</label><input id="client" placeholder="Nome do cliente" autocomplete="organization"></div>
+        </div>
+      </div>
+
+      <div class="section-head"><h2>Produtos</h2><span class="small">Totais calculados automaticamente</span></div>
+      <div id="products"></div>
+      <button class="addbtn" id="addProduct">＋ Adicionar Produto</button>
+
+      <div class="card" style="margin-top:14px">
+        <div class="field"><label for="notes">Observações</label><textarea id="notes" placeholder="Digite observações (opcional)"></textarea></div>
+        <div class="totalbox"><span>TOTAL</span><strong id="grandTotal">US$ 0.00</strong></div>
+      </div>
+
+      <button class="primary" id="generateBtn">Gerar Fatura</button>
+      <div class="toolbar no-print">
+        <button class="secondary" id="newBtn">Nova Fatura</button>
+        <button class="secondary" id="installBtn">Instalar App</button>
+      </div>
+      <div class="notice no-print">O app funciona sem internet depois de instalado. No iPhone, “Salvar na Galeria” abre a folha de compartilhamento; escolha <b>Salvar Imagem</b>.</div>
+    </section>
+
+    <section id="result" class="hidden">
+      <div class="success no-print"><div class="check">✓</div><div><h2>Fatura gerada</h2><p>A imagem está pronta para salvar, compartilhar ou imprimir.</p></div></div>
+      <div class="preview-wrap"><img id="previewImage" alt="Prévia da fatura"></div>
+      <div class="toolbar no-print">
+        <button class="secondary" id="galleryBtn">🖼️ Salvar na Galeria</button>
+        <button class="secondary" id="shareBtn">↗ Compartilhar</button>
+        <button class="secondary" id="pdfBtn">📄 Salvar PDF</button>
+        <button class="secondary" id="printBtn">🖨️ Imprimir</button>
+        <button class="secondary wide" id="editBtn">✎ Editar Fatura</button>
+      </div>
+      <button class="primary no-print" id="nextBtn" style="margin-top:12px">Nova Fatura</button>
+    </section>
+
+    <footer class="no-print">Visible Imports · Ciudad del Este - Paraguay · Dados salvos somente neste dispositivo.</footer>
+  </main>
+
+  <div class="modal" id="historyModal">
+    <div class="sheet">
+      <div class="sheethead"><h3>Faturas salvas</h3><button class="iconbtn" id="closeHistory">✕</button></div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <canvas id="invoiceCanvas" width="1240" height="1754" class="hidden"></canvas>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('invoiceCanvas');
+  const ctx = canvas.getContext('2d');
+  const productsEl = $('products');
+  let items = [];
+  let installPrompt = null;
+  let lastBlob = null;
+
+  const money = n => 'US$ ' + (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const formatNo = n => String(n).padStart(6,'0');
+  const todayISO = () => {
+    const d=new Date(); const y=d.getFullYear(); const m=String(d.getMonth()+1).padStart(2,'0'); const day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`;
+  };
+  const dateBR = iso => { if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+  const nextStoredNo = () => Number(localStorage.getItem('visible.nextInvoiceNo') || 828);
+
+  function newItem(data={}){
+    return {description:data.description||'', qty:Number(data.qty||1), price:Number(data.price||0)};
+  }
+  function addItem(data={}){ items.push(newItem(data)); renderProducts(); }
+  function removeItem(i){ if(items.length===1){items[0]=newItem();} else items.splice(i,1); renderProducts(); }
+  function calcTotal(){ return items.reduce((s,it)=>s+(Number(it.qty)||0)*(Number(it.price)||0),0); }
+
+  function renderProducts(){
+    productsEl.innerHTML='';
+    items.forEach((it,i)=>{
+      const subtotal=(Number(it.qty)||0)*(Number(it.price)||0);
+      const card=document.createElement('div'); card.className='card product';
+      card.innerHTML=`
+        <div class="product-top">
+          <div class="badge">${i+1}</div>
+          <div class="product-desc"><label>Descrição</label><input data-k="description" value="${escapeHtml(it.description)}" placeholder="Nome do produto"></div>
+          <button class="remove" title="Remover produto">Remover</button>
+        </div>
+        <div class="product-bottom">
+          <div class="field"><label>Quantidade</label><input data-k="qty" type="number" inputmode="decimal" min="0" step="1" value="${it.qty}"></div>
+          <div class="field"><label>Preço Unitário (US$)</label><input data-k="price" type="number" inputmode="decimal" min="0" step="0.01" value="${it.price}"></div>
+        </div>
+        <div class="subtotal"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>`;
+      card.querySelector('.remove').onclick=()=>removeItem(i);
+      card.querySelectorAll('input[data-k]').forEach(inp=>{
+        inp.oninput=()=>{ const k=inp.dataset.k; items[i][k]=k==='description'?inp.value:Number(inp.value||0); updateTotalsOnly(); };
+      });
+      productsEl.appendChild(card);
+    });
+    updateTotalsOnly();
+  }
+  function updateTotalsOnly(){
+    $('grandTotal').textContent=money(calcTotal());
+    [...productsEl.querySelectorAll('.product')].forEach((card,i)=>{
+      const s=(Number(items[i]?.qty)||0)*(Number(items[i]?.price)||0); const strong=card.querySelector('.subtotal strong'); if(strong) strong.textContent=money(s);
+    });
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function getData(){
+    return {
+      invoiceNo:$('invoiceNo').value.trim()||formatNo(nextStoredNo()), date:$('invoiceDate').value||todayISO(), seller:$('seller').value.trim(), client:$('client').value.trim(),
+      notes:$('notes').value.trim(), items:items.map(x=>({...x})), total:calcTotal(), savedAt:new Date().toISOString()
+    };
+  }
+  function setData(d){
+    $('invoiceNo').value=d.invoiceNo||formatNo(nextStoredNo()); $('invoiceDate').value=d.date||todayISO(); $('seller').value=d.seller||'Armando'; $('client').value=d.client||''; $('notes').value=d.notes||'';
+    items=(d.items&&d.items.length?d.items:[newItem()]).map(newItem); renderProducts();
+  }
+
+  function saveHistory(data){
+    let arr=[]; try{arr=JSON.parse(localStorage.getItem('visible.invoices')||'[]')}catch{}
+    const idx=arr.findIndex(x=>x.invoiceNo===data.invoiceNo);
+    if(idx>=0) arr[idx]=data; else arr.unshift(data);
+    arr=arr.slice(0,100);
+    localStorage.setItem('visible.invoices',JSON.stringify(arr));
+  }
+  function history(){ try{return JSON.parse(localStorage.getItem('visible.invoices')||'[]')}catch{return[]} }
+  function renderHistory(){
+    const arr=history(); const host=$('historyList'); host.innerHTML='';
+    if(!arr.length){host.innerHTML='<p class="small">Nenhuma fatura salva ainda.</p>';return}
+    arr.forEach((d,idx)=>{
+      const row=document.createElement('div'); row.className='history-item';
+      row.innerHTML=`<div><strong>#${escapeHtml(d.invoiceNo)} · ${escapeHtml(d.client||'Sem cliente')}</strong><span>${dateBR(d.date)} · ${money(d.total||0)}</span></div><div class="history-actions"><button class="mini open">Abrir</button><button class="mini danger del">Excluir</button></div>`;
+      row.querySelector('.open').onclick=()=>{setData(d);$('historyModal').classList.remove('open');$('result').classList.add('hidden');$('editor').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});};
+      row.querySelector('.del').onclick=()=>{ const all=history(); all.splice(idx,1); localStorage.setItem('visible.invoices',JSON.stringify(all)); renderHistory(); };
+      host.appendChild(row);
+    });
+  }
+
+  function setupCanvas(){
+    const W=canvas.width,H=canvas.height; ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    ctx.textBaseline='alphabetic';
+  }
+  function font(size,weight=400){ctx.font=`${weight} ${size}px Arial, Helvetica, sans-serif`;}
+  function txt(t,x,y,size=24,weight=400,align='left',color='#111'){ctx.fillStyle=color;font(size,weight);ctx.textAlign=align;ctx.fillText(String(t),x,y)}
+  function line(x1,y1,x2,y2,w=2,color='#222'){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+  function box(x,y,w,h,stroke='#222',lw=2,fill=null){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h)}
+  function fitText(t,maxW,size=24,weight=700){font(size,weight); let s=String(t); if(ctx.measureText(s).width<=maxW) return s; while(s.length>2&&ctx.measureText(s+'…').width>maxW)s=s.slice(0,-1); return s+'…';}
+
+  function drawLogo(){
+    // angular V mark
+    ctx.fillStyle='#111'; ctx.beginPath(); ctx.moveTo(92,55); ctx.lineTo(132,130); ctx.lineTo(171,55); ctx.lineTo(150,72); ctx.lineTo(132,105); ctx.lineTo(114,72); ctx.closePath(); ctx.fill();
+    txt('VISIBLE',132,164,37,800,'center'); txt('I M P O R T S',132,194,16,400,'center');
+  }
+
+  function drawInvoice(d){
+    setupCanvas();
+    drawLogo();
+    txt('FATURA',620,155,78,850,'center');
+    box(935,55,250,175,'#222',2); line(935,122,1185,122,2);
+    txt('Nº',970,102,24,600); txt(d.invoiceNo,1080,102,28,700,'center');
+    txt('DATA DA FATURA',1060,157,20,500,'center'); txt(dateBR(d.date),1060,204,28,800,'center');
+    line(48,260,1192,260,2);
+    txt('VENDEDOR:',70,314,23,600); txt((d.seller||'').toUpperCase(),70,365,33,800);
+    txt('CLIENTE:',635,314,23,600); txt((d.client||'').toUpperCase(),635,365,33,800);
+    line(48,408,1192,408,2);
+
+    const x=48, y=455, tableW=1144, headerH=66, rowH=110;
+    const cols=[0,460,690,940,1144];
+    box(x,y,tableW,headerH,'#111',2,'#111');
+    ['DESCRIÇÃO','QUANTIDADE','PREÇO UNITÁRIO','TOTAL'].forEach((h,i)=>txt(h,x+(cols[i]+cols[i+1])/2,y+43,22,700,'center','#fff'));
+    const maxRows=6;
+    for(let r=0;r<maxRows;r++){
+      const yy=y+headerH+r*rowH; box(x,yy,tableW,rowH,'#777',1.5);
+      cols.slice(1,-1).forEach(c=>line(x+c,yy,x+c,yy+rowH,1.3,'#777'));
+      if(d.items[r]){
+        const it=d.items[r],sub=(Number(it.qty)||0)*(Number(it.price)||0);
+        txt(fitText((it.description||'').toUpperCase(),420,24,700),x+18,yy+66,24,700);
+        txt(`${Number(it.qty)||0} PEÇAS`,x+(cols[1]+cols[2])/2,yy+66,24,700,'center');
+        txt(money(it.price),x+(cols[2]+cols[3])/2,yy+66,24,700,'center');
+        txt(money(sub),x+(cols[3]+cols[4])/2,yy+66,24,700,'center');
+      }
+    }
+    const totalY=y+headerH+maxRows*rowH;
+    box(x,totalY,tableW,90,'#333',2);
+    line(x+690,totalY,x+690,totalY+90,1.5); line(x+940,totalY,x+940,totalY+90,1.5);
+    txt('TOTAL',x+815,totalY+57,31,850,'center'); txt(money(d.total),x+1067,totalY+57,30,850,'center');
+
+    const obsY=totalY+145;
+    txt('OBSERVAÇÕES:',50,obsY,20,500); line(210,obsY+4,1192,obsY+4,1.5,'#555');
+    line(50,obsY+54,1192,obsY+54,1.2,'#777'); line(50,obsY+104,1192,obsY+104,1.2,'#777');
+    if(d.notes){txt(fitText(d.notes,950,19,400),220,obsY-6,19,400)}
+    txt('Obrigado pela sua preferência!',620,obsY+165,24,700,'center');
+    line(48,obsY+204,1192,obsY+204,2);
+    // footer icons simplified
+    txt('●',58,obsY+270,32,800); txt('Ciudad del Este - Paraguay',95,obsY+268,21,400);
+    txt('☎',460,obsY+270,32,700); txt('+595 993 013369',505,obsY+268,21,400);
+    txt('✉',820,obsY+270,31,700); txt('visible.imports@gmail.com',865,obsY+268,20,400);
+  }
+
+  function canvasBlob(type='image/png',quality=0.98){return new Promise(res=>canvas.toBlob(res,type,quality));}
+
+  async function generate(){
+    const d=getData();
+    if(!d.client){alert('Digite o nome do cliente.');$('client').focus();return}
+    if(!d.items.length || d.items.some(i=>!i.description)){alert('Preencha a descrição de todos os produtos.');return}
+    drawInvoice(d);
+    lastBlob=await canvasBlob('image/png');
+    $('previewImage').src=URL.createObjectURL(lastBlob);
+    saveHistory(d);
+    $('editor').classList.add('hidden'); $('result').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  async function imageFile(){ if(!lastBlob){drawInvoice(getData()); lastBlob=await canvasBlob('image/png');} return new File([lastBlob],`fatura-${$('invoiceNo').value}.png`,{type:'image/png'}); }
+  function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+  async function saveGallery(){
+    const file=await imageFile();
+    if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+      try{await navigator.share({files:[file],title:`Fatura ${$('invoiceNo').value}`,text:'Fatura gerada no Visible Fatura'});return}catch(e){if(e.name==='AbortError')return}
+    }
+    downloadBlob(file,file.name);
+    alert('A imagem foi salva/baixada. Em alguns telefones ela aparece em Downloads; no iPhone, use Compartilhar → Salvar Imagem.');
+  }
+  async function shareImage(){
+    const file=await imageFile();
+    if(navigator.share && navigator.canShare?.({files:[file]})){
+      try{await navigator.share({files:[file],title:`Fatura ${$('invoiceNo').value}`,text:'Fatura'});}catch(e){}
+    } else { downloadBlob(file,file.name); alert('Compartilhamento direto não é suportado neste navegador. A imagem foi baixada.'); }
+  }
+
+  function concatBytes(parts){let len=0;parts.forEach(p=>len+=p.length);const out=new Uint8Array(len);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
+  async function pdfBlob(){
+    // one-page A4 PDF with the invoice embedded as JPEG; fully offline
+    const jpgUrl=canvas.toDataURL('image/jpeg',0.96); const b64=jpgUrl.split(',')[1]; const bin=atob(b64); const jpg=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+    const enc=s=>new TextEncoder().encode(s); const parts=[]; const offsets=[0]; let pos=0;
+    const add=p=>{parts.push(p);pos+=p.length}; const obj=(n,bodyParts)=>{offsets[n]=pos;add(enc(`${n} 0 obj\n`));bodyParts.forEach(add);add(enc(`\nendobj\n`));};
+    add(new Uint8Array([0x25,0x50,0x44,0x46,0x2d,0x31,0x2e,0x34,0x0a,0x25,0xe2,0xe3,0xcf,0xd3,0x0a]));
+    obj(1,[enc('<< /Type /Catalog /Pages 2 0 R >>')]);
+    obj(2,[enc('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')]);
+    obj(3,[enc('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>')]);
+    offsets[4]=pos; add(enc(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`)); add(jpg); add(enc('\nendstream\nendobj\n'));
+    const content='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q'; obj(5,[enc(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`)]);
+    const xref=pos; let x=`xref\n0 6\n0000000000 65535 f \n`; for(let i=1;i<=5;i++)x+=String(offsets[i]).padStart(10,'0')+' 00000 n \n'; x+=`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    add(enc(x)); return new Blob([concatBytes(parts)],{type:'application/pdf'});
+  }
+  async function savePdf(){ if(!lastBlob){drawInvoice(getData())} const blob=await pdfBlob(); downloadBlob(blob,`fatura-${$('invoiceNo').value}.pdf`); }
+  async function printInvoice(){
+    if(!lastBlob){drawInvoice(getData()); lastBlob=await canvasBlob('image/png')}
+    const url=URL.createObjectURL(lastBlob); const w=window.open('','_blank');
+    if(!w){alert('Permita pop-ups para imprimir.');return}
+    w.document.write(`<html><head><title>Fatura ${$('invoiceNo').value}</title><style>@page{size:A4;margin:0}body{margin:0}img{width:100%;display:block}</style></head><body><img src="${url}" onload="window.print()"></body></html>`); w.document.close();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+  }
+
+  function startNew(){
+    const current=Number(($('invoiceNo').value||'0').replace(/\D/g,''))||nextStoredNo(); const next=Math.max(current+1,nextStoredNo()); localStorage.setItem('visible.nextInvoiceNo',String(next));
+    setData({invoiceNo:formatNo(next),date:todayISO(),seller:$('seller').value||'Armando',client:'',notes:'',items:[newItem()]}); lastBlob=null; $('result').classList.add('hidden'); $('editor').classList.remove('hidden'); window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  $('addProduct').onclick=()=>addItem(); $('generateBtn').onclick=generate; $('galleryBtn').onclick=saveGallery; $('shareBtn').onclick=shareImage; $('pdfBtn').onclick=savePdf; $('printBtn').onclick=printInvoice;
+  $('editBtn').onclick=()=>{$('result').classList.add('hidden');$('editor').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}; $('newBtn').onclick=startNew; $('nextBtn').onclick=startNew;
+  $('historyBtn').onclick=()=>{renderHistory();$('historyModal').classList.add('open')}; $('closeHistory').onclick=()=>$('historyModal').classList.remove('open'); $('historyModal').onclick=e=>{if(e.target===$('historyModal'))$('historyModal').classList.remove('open')};
+
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').textContent='Instalar App';});
+  $('installBtn').onclick=async()=>{
+    if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}
+    const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(isiOS?'No iPhone: toque em Compartilhar e depois “Adicionar à Tela de Início”.':'No navegador, abra o menu e escolha “Instalar app” ou “Adicionar à tela inicial”.');
+  };
+  if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+  $('invoiceNo').value=formatNo(nextStoredNo()); $('invoiceDate').value=todayISO(); items=[newItem({qty:1,price:0})]; renderProducts();
+})();
+</script>
+</body>
+</html>
